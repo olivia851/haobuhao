@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.haobuhao.mapper.IndicatorDataMapper">
+
+    <!-- 按期次查询每项指标的 min/max actual_value（用于 Min-Max 归一化） -->
+    <select id="selectMinMaxByPeriod" resultType="map">
+        SELECT
+            d.indicator_id AS "indicatorId",
+            MIN(d.actual_value) AS "minVal",
+            MAX(d.actual_value) AS "maxVal"
+        FROM indicator_data d
+        WHERE d.period_id = #{periodId}
+          AND d.actual_value IS NOT NULL
+        GROUP BY d.indicator_id
+    </select>
+
+    <!-- 查询有 indicator_data 的所有期次 ID -->
+    <select id="selectDistinctPeriodIds" resultType="java.lang.Long">
+        SELECT DISTINCT period_id FROM indicator_data
+    </select>
+
+</mapper>

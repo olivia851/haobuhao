@@ -1,0 +1,199 @@
+package com.haobuhao.service;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.haobuhao.entity.*;
+import com.haobuhao.mapper.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ScoreCalculationService {
+
+    private final IndicatorDataMapper indicatorDataMapper;
+    private final IndicatorDefinitionMapper indicatorDefinitionMapper;
+    private final WeightConfigMapper weightConfigMapper;
+    private final ScoreResultMapper scoreResultMapper;
+
+    private static final BigDecimal HUNDRED = new BigDecimal("100");
+
+    @Transactional
+    public void recalculate(Long periodId) {
+        log.info("开始计算得分: periodId={}", periodId);
+
+        // 1. 加载指标定义
+        Map<Long, IndicatorDefinition> defMap = indicatorDefinitionMapper.selectList(null)
+                .stream().collect(Collectors.toMap(IndicatorDefinition::getId, d -> d));
+
+        // 2. 加载权重配置
+        List<WeightConfig> weights = weightConfigMapper.selectList(null);
+        Map<String, BigDecimal> dimWeightMap = new HashMap<>();
+        Map<String, BigDecimal> indWeightMap = new HashMap<>();
+        for (WeightConfig w : weights) {
+            if ("DIMENSION".equals(w.getTargetType())) {
+                dimWeightMap.put(w.getTargetId(), w.getWeight());
+            } else {
+                indWeightMap.put(w.getTargetId(), w.getWeight());
+            }
+        }
+
+        // 3. 查询该期次 Min-Max
+        List<Map<String, Object>> minMaxList = indicatorDataMapper.selectMinMaxByPeriod(periodId);
+        Map<Long, BigDecimal> minMap = new HashMap<>();
+        Map<Long, BigDecimal> maxMap = new HashMap<>();
+        for (Map<String, Object> row : minMaxList) {
+            Long indId = ((Number) row.get("indicatorId")).longValue();
+            BigDecimal minVal = row.get("minVal") != null ? new BigDecimal(row.get("minVal").toString()) : BigDecimal.ZERO;
+            BigDecimal maxVal = row.get("maxVal") != null ? new BigDecimal(row.get("maxVal").toString()) : BigDecimal.ZERO;
+            minMap.put(indId, minVal);
+            maxMap.put(indId, maxVal);
+        }
+
+        // 4. 查询该期次所有 indicator_data
+        List<IndicatorData> allData = indicatorDataMapper.selectList(
+                new LambdaQueryWrapper<IndicatorData>().eq(IndicatorData::getPeriodId, periodId));
+
+        // 按系统分组
+        Map<Long, List<IndicatorData>> bySystem = allData.stream()
+                .collect(Collectors.groupingBy(IndicatorData::getSystemId));
+
+        // 获取当前权重版本号
+        Integer weightVersion = getLatestWeightVersion();
+
+        // 5. 删除该期次旧得分
+        scoreResultMapper.delete(
+                new LambdaQueryWrapper<ScoreResult>().eq(ScoreResult::getPeriodId, periodId));
+
+        // 6. 逐系统计算
+        List<ScoreResult> results = new ArrayList<>();
+        for (Map.Entry<Long, List<IndicatorData>> entry : bySystem.entrySet()) {
+            Long systemId = entry.getKey();
+            List<IndicatorData> systemData = entry.getValue();
+
+            // 指标级得分
+            Map<String, List<BigDecimal>> dimScores = new HashMap<>(); // dimension -> [weighted scores]
+            Map<String, BigDecimal> dimWeightSum = new HashMap<>();
+
+            for (IndicatorData data : systemData) {
+                IndicatorDefinition def = defMap.get(data.getIndicatorId());
+                if (def == null || "NEUTRAL".equals(def.getPolarity())) continue;
+                if (data.getActualValue() == null) continue;
+
+                BigDecimal min = minMap.getOrDefault(data.getIndicatorId(), BigDecimal.ZERO);
+                BigDecimal max = maxMap.getOrDefault(data.getIndicatorId(), BigDecimal.ZERO);
+                BigDecimal score;
+
+                BigDecimal range = max.subtract(min);
+                if (range.compareTo(BigDecimal.ZERO) == 0) {
+                    score = HUNDRED;
+                } else if ("POSITIVE".equals(def.getPolarity())) {
+                    score = data.getActualValue().subtract(min)
+                            .divide(range, 4, RoundingMode.HALF_UP)
+                            .multiply(HUNDRED);
+                } else {
+                    // NEGATIVE
+                    score = max.subtract(data.getActualValue())
+                            .divide(range, 4, RoundingMode.HALF_UP)
+                            .multiply(HUNDRED);
+                }
+
+                // 限制在 0-100
+                score = score.max(BigDecimal.ZERO).min(HUNDRED).setScale(2, RoundingMode.HALF_UP);
+
+                // 保存指标级得分
+                ScoreResult indResult = new ScoreResult();
+                indResult.setSystemId(systemId);
+                indResult.setPeriodId(periodId);
+                indResult.setIndicatorId(data.getIndicatorId());
+                indResult.setScoreType("INDICATOR");
+                indResult.setScore(score);
+                indResult.setWeightVersion(weightVersion);
+                indResult.setCalculatedAt(LocalDateTime.now());
+                results.add(indResult);
+
+                // 累加维度得分
+                String dim = def.getDimension();
+                BigDecimal indWeight = indWeightMap.getOrDefault(String.valueOf(def.getId()), BigDecimal.ZERO);
+                dimScores.computeIfAbsent(dim, k -> new ArrayList<>()).add(score.multiply(indWeight));
+                dimWeightSum.merge(dim, indWeight, BigDecimal::add);
+            }
+
+            // 维度级得分
+            BigDecimal totalScore = BigDecimal.ZERO;
+            BigDecimal totalDimWeight = BigDecimal.ZERO;
+
+            for (String dim : dimScores.keySet()) {
+                List<BigDecimal> weighted = dimScores.get(dim);
+                BigDecimal wSum = dimWeightSum.get(dim);
+                BigDecimal dimScore;
+                if (wSum.compareTo(BigDecimal.ZERO) == 0) {
+                    dimScore = BigDecimal.ZERO;
+                } else {
+                    dimScore = weighted.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+                            .divide(wSum, 4, RoundingMode.HALF_UP);
+                }
+                dimScore = dimScore.setScale(2, RoundingMode.HALF_UP);
+
+                ScoreResult dimResult = new ScoreResult();
+                dimResult.setSystemId(systemId);
+                dimResult.setPeriodId(periodId);
+                dimResult.setDimension(dim);
+                dimResult.setScoreType("DIMENSION");
+                dimResult.setScore(dimScore);
+                dimResult.setWeightVersion(weightVersion);
+                dimResult.setCalculatedAt(LocalDateTime.now());
+                results.add(dimResult);
+
+                BigDecimal dw = dimWeightMap.getOrDefault(dim, BigDecimal.ZERO);
+                totalScore = totalScore.add(dimScore.multiply(dw));
+                totalDimWeight = totalDimWeight.add(dw);
+            }
+
+            // 总分
+            BigDecimal finalTotal;
+            if (totalDimWeight.compareTo(BigDecimal.ZERO) == 0) {
+                finalTotal = BigDecimal.ZERO;
+            } else {
+                finalTotal = totalScore.divide(totalDimWeight, 2, RoundingMode.HALF_UP);
+            }
+
+            ScoreResult totalResult = new ScoreResult();
+            totalResult.setSystemId(systemId);
+            totalResult.setPeriodId(periodId);
+            totalResult.setScoreType("TOTAL");
+            totalResult.setScore(finalTotal);
+            totalResult.setWeightVersion(weightVersion);
+            totalResult.setCalculatedAt(LocalDateTime.now());
+            results.add(totalResult);
+        }
+
+        // 7. 批量插入
+        for (ScoreResult r : results) {
+            scoreResultMapper.insert(r);
+        }
+
+        log.info("得分计算完成: periodId={}, 生成 {} 条得分记录", periodId, results.size());
+    }
+
+    public void recalculateAll() {
+        log.info("开始全量重算得分");
+        List<Long> periodIds = indicatorDataMapper.selectDistinctPeriodIds();
+        for (Long periodId : periodIds) {
+            recalculate(periodId);
+        }
+    }
+
+    private Integer getLatestWeightVersion() {
+        // 从 weight_change_log 获取最新版本号，无记录则返回 1
+        return 1;
+    }
+}

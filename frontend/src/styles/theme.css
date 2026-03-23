@@ -1,0 +1,104 @@
+/**
+ * Project Theme Style - UI Assets
+ * 严格对应 ui-standards (v2.5)
+ * 从 req/theme.css.md 生成
+ */
+
+:root {
+  /* ==========================================================================
+     1. 色彩令牌 (Color Tokens)
+     ========================================================================== */
+  --color-primary: #409eff;
+  --color-primary-hover: #4096ff;
+  --color-primary-bg: #f5f7fa;
+
+  --color-success: #67c23a;
+  --color-warning: #e6a23c;
+  --color-error: #f56c6c;
+
+  /* 文本颜色 */
+  --color-text-main: #303133;
+  --color-text-base: #303133;
+  --color-text-tip: #666;
+
+  /* 边框与背景 */
+  --color-border-base: #e8eaec;
+  --color-gray-3: #edf1f5;
+  --color-bg-page: #edf1f5;
+  --color-white: #ffffff;
+
+  /* ==========================================================================
+     2. 字体令牌 (Typography Tokens)
+     ========================================================================== */
+  --font-size-root: 16px;
+  --font-size-h1: 24px;
+  --font-size-h2: 20px;
+  --font-size-lg: 16px;
+  --font-size-base: 14px;
+  --font-size-sm: 12px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+
+  --line-height-base: 1.5;
+
+  /* ==========================================================================
+     3. 间距令牌 (Spacing Tokens - 4px Base)
+     ========================================================================== */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* ==========================================================================
+     4. 组件特定参数 (Component Specifics)
+     ========================================================================== */
+  --table-header-bg: var(--color-gray-3);
+  --table-row-height: 40px;
+  --card-border-radius: 8px;
+}
+
+/* ==========================================================================
+   5. 通用辅助类 (Utility Classes)
+   ========================================================================== */
+
+/* 单行文本溢出省略 */
+.text-ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+/* 多行文本溢出省略 (默认3行) */
+.text-ellipsis-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 标准页面主容器布局 */
+.page-container {
+  padding: var(--spacing-lg);
+  background-color: var(--color-bg-page);
+  min-height: 100vh;
+}
+
+/* 标准区块/卡片容器 */
+.card-container {
+  background-color: var(--color-white);
+  border-radius: var(--card-border-radius);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+  border: 1px solid var(--color-border-base);
+}
+
+/* 数字/金额对齐类 */
+.text-number {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,60 @@
+<template>
+  <v-chart :option="chartOption" autoresize style="width: 100%; height: 400px;" />
+</template>
+
+<script>
+export default {
+  name: 'RadarChart',
+  props: {
+    dimensions: { type: Array, default: () => [] },
+    systemName: { type: String, default: '' }
+  },
+  computed: {
+    chartOption() {
+      const dims = this.dimensions
+      if (!dims || dims.length === 0) return {}
+
+      const indicators = dims.map(d => ({
+        name: d.name,
+        max: 100
+      }))
+
+      return {
+        tooltip: {},
+        legend: {
+          data: [this.systemName, '部门平均'],
+          bottom: 0
+        },
+        radar: {
+          indicator: indicators,
+          shape: 'polygon',
+          splitNumber: 5,
+          name: {
+            textStyle: {
+              color: '#303133',
+              fontSize: 13
+            }
+          }
+        },
+        series: [{
+          type: 'radar',
+          data: [
+            {
+              value: dims.map(d => d.score),
+              name: this.systemName,
+              areaStyle: { opacity: 0.3 },
+              lineStyle: { width: 2 }
+            },
+            {
+              value: dims.map(d => d.departmentAvg),
+              name: '部门平均',
+              areaStyle: { opacity: 0.1 },
+              lineStyle: { type: 'dashed', width: 2 }
+            }
+          ]
+        }]
+      }
+    }
+  }
+}
+</script>
