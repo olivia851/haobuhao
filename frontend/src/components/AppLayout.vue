@@ -54,6 +54,8 @@
 </template>
 
 <script>
+import { logout } from '@/api/auth'
+
 export default {
   name: 'AppLayout',
   computed: {
@@ -62,7 +64,12 @@ export default {
     }
   },
   methods: {
-    handleLogout() {
+    async handleLogout() {
+      try {
+        await logout()
+      } catch (e) {
+        // 忽略网络错误，仍然清理前端状态
+      }
       this.$store.dispatch('auth/logout')
       this.$router.push('/login')
     }

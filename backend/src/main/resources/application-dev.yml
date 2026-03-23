@@ -8,6 +8,8 @@ spring:
     console:
       enabled: true
       path: /h2-console
+      settings:
+        web-allow-other: false
   sql:
     init:
       mode: always

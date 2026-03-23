@@ -1,12 +1,17 @@
 const state = {
-  authenticated: false,
-  username: ''
+  authenticated: !!sessionStorage.getItem('username'),
+  username: sessionStorage.getItem('username') || ''
 }
 
 const mutations = {
   SET_AUTH(state, { authenticated, username }) {
     state.authenticated = authenticated
     state.username = username || ''
+    if (authenticated) {
+      sessionStorage.setItem('username', username)
+    } else {
+      sessionStorage.removeItem('username')
+    }
   }
 }
 

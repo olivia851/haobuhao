@@ -23,6 +23,7 @@ public class ScoreCalculationService {
     private final IndicatorDefinitionMapper indicatorDefinitionMapper;
     private final WeightConfigMapper weightConfigMapper;
     private final ScoreResultMapper scoreResultMapper;
+    private final WeightChangeLogMapper weightChangeLogMapper;
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
@@ -193,7 +194,10 @@ public class ScoreCalculationService {
     }
 
     private Integer getLatestWeightVersion() {
-        // 从 weight_change_log 获取最新版本号，无记录则返回 1
-        return 1;
+        WeightChangeLog latest = weightChangeLogMapper.selectOne(
+                new LambdaQueryWrapper<WeightChangeLog>()
+                        .orderByDesc(WeightChangeLog::getVersion)
+                        .last("LIMIT 1"));
+        return latest != null ? latest.getVersion() : 1;
     }
 }

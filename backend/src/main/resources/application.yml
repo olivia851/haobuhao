@@ -16,8 +16,8 @@ management:
       exposure:
         include: health,info
 
-# Auth credentials (simple config-based auth)
+# Auth credentials - override via environment variables in production
 app:
   auth:
-    username: admin
-    password: admin123
+    username: ${AUTH_USERNAME:admin}
+    password: ${AUTH_PASSWORD:admin123}

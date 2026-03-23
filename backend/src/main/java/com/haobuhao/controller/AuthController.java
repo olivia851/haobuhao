@@ -22,7 +22,8 @@ public class AuthController {
     @PostMapping("/login")
     public Result<?> login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         if (authService.authenticate(request.getUsername(), request.getPassword())) {
-            httpRequest.getSession().setAttribute("username", request.getUsername());
+            httpRequest.getSession().invalidate();
+            httpRequest.getSession(true).setAttribute("username", request.getUsername());
             return Result.ok(Map.of("username", request.getUsername()));
         }
         return Result.error(401, "用户名或密码错误");
