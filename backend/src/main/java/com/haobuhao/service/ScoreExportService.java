@@ -28,7 +28,7 @@ public class ScoreExportService {
                 dto.setDimension(d.getDimension());
                 dto.setSubCategory(d.getSubCategory());
                 dto.setUnit(d.getUnit());
-                dto.setPolarity(d.getPolarity());
+                dto.setPolarity(IndicatorDataImportService.polarityToChinese(d.getPolarity()));
                 dto.setActualValue(d.getActualValue());
                 dto.setQualitativeValue(d.getQualitativeValue());
                 dto.setScore(d.getScore());

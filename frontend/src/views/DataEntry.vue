@@ -3,19 +3,36 @@
     <div class="card-container">
       <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">数据录入</h2>
       <el-row :gutter="16" style="margin-bottom: var(--spacing-md);">
-        <el-col :span="8">
+        <el-col :span="6">
           <el-select v-model="systemId" placeholder="选择系统" style="width: 100%;" @change="loadData">
             <el-option v-for="s in systems" :key="s.id" :label="s.name" :value="s.id" />
           </el-select>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           <el-select v-model="periodId" placeholder="选择期次" style="width: 100%;" @change="loadData">
             <el-option v-for="p in periods" :key="p.id" :label="p.name" :value="p.id" />
           </el-select>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="12" style="text-align: right;">
           <el-button type="primary" :loading="saving" :disabled="!systemId || !periodId" @click="handleSave">
             保存
+          </el-button>
+          <el-button icon="el-icon-download" @click="handleDownloadTemplate">
+            导入模板
+          </el-button>
+          <el-upload
+            style="display: inline-block; margin-left: 10px;"
+            action=""
+            :http-request="handleImport"
+            :show-file-list="false"
+            :disabled="!systemId || !periodId"
+            accept=".xlsx,.xls">
+            <el-button type="warning" icon="el-icon-upload2" :loading="importing" :disabled="!systemId || !periodId">
+              导入
+            </el-button>
+          </el-upload>
+          <el-button type="success" icon="el-icon-download" :disabled="!systemId || !periodId" @click="handleExport" style="margin-left: 10px;">
+            导出
           </el-button>
         </el-col>
       </el-row>
@@ -52,7 +69,7 @@
 <script>
 import { getSystems } from '@/api/system'
 import { getPeriods } from '@/api/period'
-import { getIndicators, getIndicatorData, saveIndicatorData } from '@/api/indicator'
+import { getIndicators, getIndicatorData, saveIndicatorData, downloadTemplate, importIndicatorData, exportIndicatorData } from '@/api/indicator'
 
 export default {
   name: 'DataEntry',
@@ -65,7 +82,8 @@ export default {
       periodId: null,
       formData: {},
       qualData: {},
-      saving: false
+      saving: false,
+      importing: false
     }
   },
   computed: {
@@ -138,6 +156,24 @@ export default {
       } finally {
         this.saving = false
       }
+    },
+    handleDownloadTemplate() {
+      downloadTemplate()
+    },
+    async handleImport({ file }) {
+      this.importing = true
+      try {
+        const res = await importIndicatorData(this.systemId, this.periodId, file)
+        this.$message.success(res.data || '导入成功')
+        await this.loadData()
+      } catch (e) {
+        // error handled by request interceptor
+      } finally {
+        this.importing = false
+      }
+    },
+    handleExport() {
+      exportIndicatorData({ systemId: this.systemId, periodId: this.periodId })
     }
   }
 }
