@@ -14,6 +14,6 @@ public class WeightUpdateRequest {
     public static class WeightItem {
         private String targetType;
         private String targetId;
-        private BigDecimal weight;
+        private Integer weight;
     }
 }

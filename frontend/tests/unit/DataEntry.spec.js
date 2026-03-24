@@ -21,10 +21,10 @@ jest.mock('@/api/period', () => ({
 }))
 
 const mockIndicators = [
-  { id: 1, name: '智能程度', dimension: '智能', polarity: 'POSITIVE', unit: '个数', qualitativeOptions: null },
-  { id: 2, name: '智能覆盖度', dimension: '智能', polarity: 'POSITIVE', unit: '百分比', qualitativeOptions: null },
-  { id: 6, name: '各系统业务指标', dimension: '实用', polarity: 'NEUTRAL', unit: '流程数量等', qualitativeOptions: '["高","中","低"]' },
-  { id: 9, name: '代码重复率', dimension: '好用', polarity: 'NEGATIVE', unit: '百分比', qualitativeOptions: null }
+  { id: 1, name: '智能程度', dimension: '智能', polarity: 'POSITIVE', unit: '个', qualitativeOptions: null },
+  { id: 2, name: '智能覆盖度', dimension: '智能', polarity: 'POSITIVE', unit: '%', qualitativeOptions: null },
+  { id: 6, name: '各系统业务指标', dimension: '实用', polarity: 'POSITIVE', unit: '个', qualitativeOptions: null },
+  { id: 9, name: '代码重复率', dimension: '好用', polarity: 'NEGATIVE', unit: '%', qualitativeOptions: null }
 ]
 
 jest.mock('@/api/indicator', () => ({

@@ -1,10 +1,7 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
-        <h2 style="color: var(--color-text-main); font-weight: var(--font-weight-bold);">期次管理</h2>
-        <el-button type="primary" icon="el-icon-plus" @click="dialogVisible = true">新增期次</el-button>
-      </div>
+      <h2 class="page-title">期次管理</h2>
 
       <el-table v-if="periods.length" :data="periods" stripe border size="small"
         :header-cell-style="{ background: 'var(--table-header-bg)' }">
@@ -16,7 +13,13 @@
       </el-table>
       <el-empty v-else description="暂无期次" />
 
-      <el-dialog title="新增期次" :visible.sync="dialogVisible" width="480px">
+      <el-dialog
+        title="新增期次"
+        :visible.sync="dialogVisible"
+        width="480px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form ref="form" :model="form" :rules="rules" label-width="80px">
           <el-form-item label="名称" prop="name">
             <el-input v-model="form.name" placeholder="如: 2026-Q1" />
@@ -77,3 +80,16 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+</style>

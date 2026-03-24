@@ -10,9 +10,8 @@ public class IndicatorDataResponse {
     private Long indicatorId;
     private String indicatorName;
     private String dimension;
+    private Long dimensionId;
     private String polarity;
     private String unit;
-    private String qualitativeOptions;
     private BigDecimal actualValue;
-    private String qualitativeValue;
 }

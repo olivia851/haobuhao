@@ -36,8 +36,12 @@ Vue.component('v-chart', ECharts)
 
 // Theme styles
 import './styles/theme.css'
+import './styles/entity-styles.css'
 
 Vue.config.productionTip = false
+
+// 应用初始化时同步认证状态
+store.dispatch('auth/initAuth')
 
 new Vue({
   router,

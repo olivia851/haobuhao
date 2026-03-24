@@ -27,15 +27,7 @@ public class IndicatorTemplateDTO {
     @ColumnWidth(12)
     private String polarity;
 
-    @ExcelProperty("定性选项(参考)")
-    @ColumnWidth(30)
-    private String qualitativeOptions;
-
     @ExcelProperty("实际值")
     @ColumnWidth(15)
     private java.math.BigDecimal actualValue;
-
-    @ExcelProperty("定性值")
-    @ColumnWidth(15)
-    private String qualitativeValue;
 }

@@ -26,13 +26,12 @@ public class ScoreExportService {
                 IndicatorExportDTO dto = new IndicatorExportDTO();
                 dto.setIndicatorName(d.getIndicatorName());
                 dto.setDimension(d.getDimension());
+                dto.setCategory(d.getCategory());
                 dto.setSubCategory(d.getSubCategory());
                 dto.setUnit(d.getUnit());
                 dto.setPolarity(IndicatorDataImportService.polarityToChinese(d.getPolarity()));
                 dto.setActualValue(d.getActualValue());
-                dto.setQualitativeValue(d.getQualitativeValue());
                 dto.setScore(d.getScore());
-                dto.setDepartmentAvgScore(d.getDepartmentAvgScore());
                 dto.setWeight(d.getWeight());
                 return dto;
             }).collect(Collectors.toList());
