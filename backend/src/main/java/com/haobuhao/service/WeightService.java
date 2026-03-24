@@ -2,8 +2,10 @@ package com.haobuhao.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.haobuhao.dto.WeightUpdateRequest;
+import com.haobuhao.entity.IndicatorDefinition;
 import com.haobuhao.entity.WeightChangeLog;
 import com.haobuhao.entity.WeightConfig;
+import com.haobuhao.mapper.IndicatorDefinitionMapper;
 import com.haobuhao.mapper.WeightChangeLogMapper;
 import com.haobuhao.mapper.WeightConfigMapper;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,8 @@ public class WeightService {
 
     private final WeightConfigMapper weightConfigMapper;
     private final WeightChangeLogMapper weightChangeLogMapper;
+    private final IndicatorDefinitionMapper indicatorDefinitionMapper;
+    private final com.haobuhao.mapper.DimensionMapper dimensionMapper;
     private final ScoreCalculationService scoreCalculationService;
 
     public List<WeightConfig> getWeights() {
@@ -35,7 +38,7 @@ public class WeightService {
     public void updateWeights(WeightUpdateRequest request, String username) {
         log.info("更新权重配置: 操作人={}, 变更项={}", username, request.getItems().size());
 
-        // 校验维度权重总和和指标权重总和
+        // 校验维度权重总和
         validateWeightSums(request);
 
         // 获取当前最新版本号
@@ -51,8 +54,8 @@ public class WeightService {
                 throw new IllegalArgumentException("权重配置不存在: " + item.getTargetType() + "/" + item.getTargetId());
             }
 
-            BigDecimal oldWeight = config.getWeight();
-            if (oldWeight.compareTo(item.getWeight()) == 0) continue;
+            Integer oldWeight = config.getWeight();
+            if (oldWeight.equals(item.getWeight())) continue;
 
             // 更新权重
             config.setWeight(item.getWeight());
@@ -91,16 +94,53 @@ public class WeightService {
         Map<String, List<WeightUpdateRequest.WeightItem>> grouped = request.getItems().stream()
                 .collect(Collectors.groupingBy(WeightUpdateRequest.WeightItem::getTargetType));
 
-        // 验证 DIMENSION 权重总和 = 1.0
+        // 验证 DIMENSION 权重总和 = 100
         List<WeightUpdateRequest.WeightItem> dimItems = grouped.get("DIMENSION");
         if (dimItems != null) {
-            BigDecimal sum = dimItems.stream()
-                    .map(WeightUpdateRequest.WeightItem::getWeight)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            if (sum.compareTo(BigDecimal.ONE) != 0) {
-                throw new IllegalArgumentException("维度权重总和必须等于 1.0，当前: " + sum);
+            int sum = dimItems.stream()
+                    .mapToInt(WeightUpdateRequest.WeightItem::getWeight)
+                    .sum();
+            if (sum != 100) {
+                throw new IllegalArgumentException("维度权重总和必须等于 100%，当前: " + sum + "%");
             }
         }
+
+        // 验证每个维度下的 INDICATOR 权重总和 = 100
+        List<WeightUpdateRequest.WeightItem> indItems = grouped.get("INDICATOR");
+        if (indItems != null && !indItems.isEmpty()) {
+            // 按维度分组校验
+            Map<String, List<WeightUpdateRequest.WeightItem>> indByDim = indItems.stream()
+                    .collect(Collectors.groupingBy(this::getDimensionNameFromTargetId));
+            
+            for (Map.Entry<String, List<WeightUpdateRequest.WeightItem>> entry : indByDim.entrySet()) {
+                String dimName = entry.getKey();
+                List<WeightUpdateRequest.WeightItem> items = entry.getValue();
+                int sum = items.stream().mapToInt(WeightUpdateRequest.WeightItem::getWeight).sum();
+                if (sum != 100) {
+                    throw new IllegalArgumentException("维度 " + dimName + " 下的指标权重总和必须等于 100%，当前: " + sum + "%");
+                }
+            }
+        }
+    }
+
+    // 辅助方法：从指标的 targetId 获取其所属维度名称
+    private String getDimensionNameFromTargetId(WeightUpdateRequest.WeightItem item) {
+        try {
+            Long indicatorId = Long.valueOf(item.getTargetId());
+            IndicatorDefinition indicator = indicatorDefinitionMapper.selectById(indicatorId);
+            if (indicator != null && indicator.getDimensionId() != null) {
+                // 查询维度名称
+                LambdaQueryWrapper<com.haobuhao.entity.Dimension> dimWrapper = new LambdaQueryWrapper<>();
+                dimWrapper.eq(com.haobuhao.entity.Dimension::getId, indicator.getDimensionId());
+                com.haobuhao.entity.Dimension dimension = dimensionMapper.selectOne(dimWrapper);
+                return dimension != null ? dimension.getName() : "未知维度";
+            }
+        } catch (NumberFormatException e) {
+            log.warn("Invalid indicator ID: {}", item.getTargetId());
+        } catch (Exception e) {
+            log.warn("Failed to get dimension name for indicator {}: {}", item.getTargetId(), e.getMessage());
+        }
+        return "未知维度";
     }
 
     private int getNextVersion() {

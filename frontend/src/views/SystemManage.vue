@@ -1,10 +1,7 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
-        <h2 style="color: var(--color-text-main); font-weight: var(--font-weight-bold);">系统管理</h2>
-        <el-button type="primary" icon="el-icon-plus" @click="openDialog(null)">新增系统</el-button>
-      </div>
+      <h2 class="page-title">系统管理</h2>
 
       <el-table v-if="systems.length" :data="systems" stripe border size="small"
         :header-cell-style="{ background: 'var(--table-header-bg)' }">
@@ -20,7 +17,13 @@
       </el-table>
       <el-empty v-else description="暂无系统" />
 
-      <el-dialog :title="editingId ? '编辑系统' : '新增系统'" :visible.sync="dialogVisible" width="480px">
+      <el-dialog
+        :title="editingId ? '编辑系统' : '新增系统'"
+        :visible.sync="dialogVisible"
+        width="480px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form ref="form" :model="form" :rules="rules" label-width="80px">
           <el-form-item label="名称" prop="name">
             <el-input v-model="form.name" placeholder="请输入系统名称" />
@@ -87,3 +90,16 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+</style>

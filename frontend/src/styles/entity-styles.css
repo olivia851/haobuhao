@@ -1,0 +1,110 @@
+/* 实体样式 - 现代渐变风格 */
+
+/* 维度样式 - 粉色渐变 */
+.entity-dimension {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+/* 类别样式 - 蓝色渐变 */
+.entity-category {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+/* 小类样式 - 绿色渐变 */
+.entity-subcategory {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+/* 指标样式 - 橙红渐变 */
+.entity-indicator {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+/* 表格样式增强 */
+.el-table {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.el-table::v-deep th {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  color: white !important;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.el-table::v-deep tr:hover td {
+  background-color: rgba(102, 126, 234, 0.05) !important;
+}
+
+/* 卡片样式 */
+.card-container {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #f0f0f0;
+}
+
+/* 按钮样式增强 - 排除弹窗内的按钮 */
+.page-container .el-button--primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none !important;
+  transition: all 0.3s ease;
+}
+
+.page-container .el-button--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* 输入框样式 - 只在页面容器内应用 */
+.page-container .el-input::v-deep .el-input__inner,
+.page-container .el-select::v-deep .el-input__inner,
+.page-container .el-input-number::v-deep .el-input__inner {
+  border-radius: 8px !important;
+  border: 1px solid #e4e7ed !important;
+  transition: all 0.3s ease;
+}
+
+.page-container .el-input::v-deep .el-input__inner:focus,
+.page-container .el-select::v-deep .el-input__inner:focus {
+  border-color: #667eea !important;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+}
+
+/* 标签样式 */
+.el-tag {
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-weight: 500;
+}
+
+

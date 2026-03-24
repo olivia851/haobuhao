@@ -12,13 +12,12 @@ public class IndicatorDefinition {
     @TableId(type = IdType.AUTO)
     private Long id;
     private String name;
-    private String dimension;
-    private String category;
-    private String subCategory;
+    private Long dimensionId;
+    private Long subCategoryId;
     private String formulaDesc;
     private String unit;
     private String polarity;
     private String dataSource;
+    private String extractionMethod;
     private Integer sortOrder;
-    private String qualitativeOptions;
 }

@@ -3,8 +3,10 @@ package com.haobuhao.controller;
 import com.haobuhao.common.Result;
 import com.haobuhao.dto.IndicatorDataResponse;
 import com.haobuhao.dto.IndicatorDataSaveRequest;
+import com.haobuhao.entity.Dimension;
 import com.haobuhao.entity.IndicatorData;
 import com.haobuhao.entity.IndicatorDefinition;
+import com.haobuhao.mapper.DimensionMapper;
 import com.haobuhao.mapper.IndicatorDefinitionMapper;
 import com.haobuhao.service.IndicatorDataImportService;
 import com.haobuhao.service.IndicatorDataService;
@@ -25,6 +27,7 @@ public class IndicatorDataController {
 
     private final IndicatorDataService indicatorDataService;
     private final IndicatorDefinitionMapper indicatorDefinitionMapper;
+    private final DimensionMapper dimensionMapper;
     private final IndicatorDataImportService indicatorDataImportService;
 
     @GetMapping
@@ -34,6 +37,8 @@ public class IndicatorDataController {
         List<IndicatorData> dataList = indicatorDataService.getBySystemAndPeriod(systemId, periodId);
         Map<Long, IndicatorDefinition> defMap = indicatorDefinitionMapper.selectList(null)
                 .stream().collect(Collectors.toMap(IndicatorDefinition::getId, d -> d));
+        Map<Long, String> dimMap = dimensionMapper.selectList(null).stream()
+                .collect(Collectors.toMap(Dimension::getId, Dimension::getName));
 
         List<IndicatorDataResponse> result = new ArrayList<>();
         for (IndicatorData data : dataList) {
@@ -41,15 +46,14 @@ public class IndicatorDataController {
             resp.setId(data.getId());
             resp.setIndicatorId(data.getIndicatorId());
             resp.setActualValue(data.getActualValue());
-            resp.setQualitativeValue(data.getQualitativeValue());
 
             IndicatorDefinition def = defMap.get(data.getIndicatorId());
             if (def != null) {
                 resp.setIndicatorName(def.getName());
-                resp.setDimension(def.getDimension());
+                resp.setDimensionId(def.getDimensionId());
+                resp.setDimension(dimMap.getOrDefault(def.getDimensionId(), ""));
                 resp.setPolarity(def.getPolarity());
                 resp.setUnit(def.getUnit());
-                resp.setQualitativeOptions(def.getQualitativeOptions());
             }
             result.add(resp);
         }

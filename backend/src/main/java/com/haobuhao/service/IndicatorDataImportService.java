@@ -6,7 +6,9 @@ import com.alibaba.excel.read.listener.ReadListener;
 import com.haobuhao.dto.IndicatorDataSaveRequest;
 import com.haobuhao.dto.IndicatorImportDTO;
 import com.haobuhao.dto.IndicatorTemplateDTO;
+import com.haobuhao.entity.Dimension;
 import com.haobuhao.entity.IndicatorDefinition;
+import com.haobuhao.mapper.DimensionMapper;
 import com.haobuhao.mapper.IndicatorDefinitionMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import java.util.stream.Collectors;
 public class IndicatorDataImportService {
 
     private final IndicatorDefinitionMapper indicatorDefinitionMapper;
+    private final DimensionMapper dimensionMapper;
     private final IndicatorDataService indicatorDataService;
 
     static String polarityToChinese(String polarity) {
@@ -34,14 +37,10 @@ public class IndicatorDataImportService {
         return switch (polarity) {
             case "POSITIVE" -> "正向指标↑";
             case "NEGATIVE" -> "负向指标↓";
-            case "NEUTRAL" -> "/";
             default -> polarity;
         };
     }
 
-    /**
-     * 下载导入模板 (包含指标定义信息，用户只需填写"实际值"或"定性值"列)
-     */
     public void downloadTemplate(HttpServletResponse response) {
         try {
             String fileName = URLEncoder.encode("指标数据导入模板", StandardCharsets.UTF_8) + ".xlsx";
@@ -49,14 +48,16 @@ public class IndicatorDataImportService {
             response.setHeader("Content-Disposition", "attachment;filename=" + fileName);
 
             List<IndicatorDefinition> defs = indicatorDefinitionMapper.selectList(null);
+            Map<Long, String> dimMap = dimensionMapper.selectList(null).stream()
+                    .collect(Collectors.toMap(Dimension::getId, Dimension::getName));
+
             List<IndicatorTemplateDTO> templateData = defs.stream().map(def -> {
                 IndicatorTemplateDTO dto = new IndicatorTemplateDTO();
                 dto.setIndicatorId(def.getId());
                 dto.setIndicatorName(def.getName());
-                dto.setDimension(def.getDimension());
+                dto.setDimension(dimMap.getOrDefault(def.getDimensionId(), ""));
                 dto.setUnit(def.getUnit());
                 dto.setPolarity(polarityToChinese(def.getPolarity()));
-                dto.setQualitativeOptions(def.getQualitativeOptions());
                 return dto;
             }).collect(Collectors.toList());
 
@@ -69,9 +70,6 @@ public class IndicatorDataImportService {
         }
     }
 
-    /**
-     * 导入 Excel 数据
-     */
     public int importData(Long systemId, Long periodId, MultipartFile file) {
         Map<Long, IndicatorDefinition> defMap = indicatorDefinitionMapper.selectList(null)
                 .stream().collect(Collectors.toMap(IndicatorDefinition::getId, d -> d));
@@ -94,13 +92,12 @@ public class IndicatorDataImportService {
             throw new IllegalArgumentException("Excel 文件格式错误，请使用模板文件");
         }
 
-        // 转换为 SaveRequest 并走已有的保存逻辑
         List<IndicatorDataSaveRequest.Item> items = new ArrayList<>();
         List<String> errors = new ArrayList<>();
 
         for (int i = 0; i < importRows.size(); i++) {
             IndicatorImportDTO row = importRows.get(i);
-            int rowNum = i + 2; // Excel 行号 (1是表头)
+            int rowNum = i + 2;
 
             if (row.getIndicatorId() == null) {
                 errors.add("第" + rowNum + "行: 指标ID为空");
@@ -111,15 +108,13 @@ public class IndicatorDataImportService {
                 continue;
             }
 
-            // 只处理有值的行
-            if (row.getActualValue() == null && (row.getQualitativeValue() == null || row.getQualitativeValue().isEmpty())) {
+            if (row.getActualValue() == null) {
                 continue;
             }
 
             IndicatorDataSaveRequest.Item item = new IndicatorDataSaveRequest.Item();
             item.setIndicatorId(row.getIndicatorId());
             item.setActualValue(row.getActualValue());
-            item.setQualitativeValue(row.getQualitativeValue());
             items.add(item);
         }
 
@@ -128,7 +123,7 @@ public class IndicatorDataImportService {
         }
 
         if (items.isEmpty()) {
-            throw new IllegalArgumentException("没有有效的数据可导入，请检查 Excel 中是否填写了实际值或定性值");
+            throw new IllegalArgumentException("没有有效的数据可导入，请检查 Excel 中是否填写了实际值");
         }
 
         IndicatorDataSaveRequest request = new IndicatorDataSaveRequest();
@@ -142,12 +137,11 @@ public class IndicatorDataImportService {
         return items.size();
     }
 
-    /**
-     * 导出当前指标数据为 Excel
-     */
     public void exportData(Long systemId, Long periodId, HttpServletResponse response) {
         try {
             List<IndicatorDefinition> defs = indicatorDefinitionMapper.selectList(null);
+            Map<Long, String> dimMap = dimensionMapper.selectList(null).stream()
+                    .collect(Collectors.toMap(Dimension::getId, Dimension::getName));
             Map<Long, IndicatorDefinition> defMap = defs.stream()
                     .collect(Collectors.toMap(IndicatorDefinition::getId, d -> d));
 
@@ -159,15 +153,13 @@ public class IndicatorDataImportService {
                 IndicatorTemplateDTO dto = new IndicatorTemplateDTO();
                 dto.setIndicatorId(def.getId());
                 dto.setIndicatorName(def.getName());
-                dto.setDimension(def.getDimension());
+                dto.setDimension(dimMap.getOrDefault(def.getDimensionId(), ""));
                 dto.setUnit(def.getUnit());
                 dto.setPolarity(polarityToChinese(def.getPolarity()));
-                dto.setQualitativeOptions(def.getQualitativeOptions());
 
                 var data = dataMap.get(def.getId());
                 if (data != null) {
                     dto.setActualValue(data.getActualValue());
-                    dto.setQualitativeValue(data.getQualitativeValue());
                 }
                 return dto;
             }).collect(Collectors.toList());

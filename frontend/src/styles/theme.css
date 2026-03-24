@@ -55,9 +55,9 @@
   /* ==========================================================================
      4. 组件特定参数 (Component Specifics)
      ========================================================================== */
-  --table-header-bg: var(--color-gray-3);
+  --table-header-bg: #e8eaec;
   --table-row-height: 40px;
-  --card-border-radius: 8px;
+  --card-border-radius: 12px;
 }
 
 /* ==========================================================================
@@ -95,10 +95,131 @@
   padding: var(--spacing-lg);
   margin-bottom: var(--spacing-md);
   border: 1px solid var(--color-border-base);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.card-container:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
 /* 数字/金额对齐类 */
 .text-number {
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+/* 实体标签样式 */
+.tag-dimension {
+  background-color: #e6f7ff;
+  border: 1px solid #91d5ff;
+  color: #1890ff;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  display: inline-block;
+  font-weight: 500;
+}
+
+.tag-category {
+  background-color: #f9f0ff;
+  border: 1px solid #d3adf7;
+  color: #722ed1;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  display: inline-block;
+  font-weight: 500;
+}
+
+.tag-indicator {
+  background-color: #fff0f6;
+  border: 1px solid #ffadd2;
+  color: #eb2f96;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  display: inline-block;
+  font-weight: 500;
+}
+
+.tag-subcategory {
+  background-color: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #52c41a;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  display: inline-block;
+  font-weight: 500;
+}
+
+/* 现代化按钮样式 */
+.modern-btn {
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.modern-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* 状态指示器 */
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.status-indicator.good {
+  background-color: var(--color-success);
+}
+
+.status-indicator.warning {
+  background-color: var(--color-warning);
+}
+
+.status-indicator.error {
+  background-color: var(--color-error);
+}
+
+/* 数据可视化卡片 */
+.data-card {
+  background: linear-gradient(135deg, var(--color-white) 0%, #fafcff 100%);
+  border-radius: var(--card-border-radius);
+  padding: var(--spacing-lg);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+}
+
+.data-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.data-card .card-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-main);
+  margin-bottom: var(--spacing-md);
+}
+
+.data-card .card-value {
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.data-card .card-description {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tip);
 }
