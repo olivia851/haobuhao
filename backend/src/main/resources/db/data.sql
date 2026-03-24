@@ -86,7 +86,7 @@ INSERT INTO indicator_definition (id, name, dimension_id, sub_category_id, formu
 (22, '待修补的安全漏洞数', 1, 11, '截至某个统计周期，待修补的漏洞数量', '个', 'NEGATIVE', '系统提取，漏洞线上管理导出', '自动', 23),
 (23, '漏洞平均修复时间', 1, 11, 'Σ漏洞修复的时间/漏洞总数量', '小时', 'NEGATIVE', '系统提取，漏洞线上管理导出', '自动', 24),
 (24, '接口鉴权覆盖率', 1, 12, '接口开了访问控制的/接口总个数', '%', 'POSITIVE', '人工统计，需求、技术协同检查', '人工', 25),
-(25, '每月安全事件次数', 1, 13, '公司认定为准', '次数', 'NEGATIVE', '人工统计，综合部', '人工', 26);
+(25, '每月安全事件次数', 1, 13, '公司认定为准', '次', 'NEGATIVE', '人工统计，综合部', '人工', 26);
 
 -- 稳定维度 (dimension_id=2, 5条)
 INSERT INTO indicator_definition (id, name, dimension_id, sub_category_id, formula_desc, unit, polarity, data_source, extraction_method, sort_order) VALUES

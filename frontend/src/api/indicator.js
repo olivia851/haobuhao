@@ -25,7 +25,12 @@ export function saveIndicatorData(data) {
 }
 
 export function downloadTemplate() {
-  window.open('/api/indicator-data/template', '_blank')
+  const link = document.createElement('a')
+  link.href = '/api/indicator-data/template'
+  link.download = 'template.xlsx'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
 }
 
 export function importIndicatorData(systemId, periodId, file) {
@@ -40,5 +45,10 @@ export function importIndicatorData(systemId, periodId, file) {
 
 export function exportIndicatorData(params) {
   const query = new URLSearchParams(params).toString()
-  window.open('/api/indicator-data/export?' + query, '_blank')
+  const link = document.createElement('a')
+  link.href = '/api/indicator-data/export?' + query
+  link.download = 'export.xlsx'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
 }

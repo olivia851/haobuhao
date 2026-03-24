@@ -36,6 +36,7 @@ Vue.component('v-chart', ECharts)
 
 // Theme styles
 import './styles/theme.css'
+import './styles/entity-styles.css'
 
 Vue.config.productionTip = false
 

@@ -16,7 +16,13 @@
       </el-table>
       <el-empty v-else description="暂无期次" />
 
-      <el-dialog title="新增期次" :visible.sync="dialogVisible" width="480px">
+      <el-dialog
+        title="新增期次"
+        :visible.sync="dialogVisible"
+        width="480px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form ref="form" :model="form" :rules="rules" label-width="80px">
           <el-form-item label="名称" prop="name">
             <el-input v-model="form.name" placeholder="如: 2026-Q1" />

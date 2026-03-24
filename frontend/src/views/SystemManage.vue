@@ -20,7 +20,13 @@
       </el-table>
       <el-empty v-else description="暂无系统" />
 
-      <el-dialog :title="editingId ? '编辑系统' : '新增系统'" :visible.sync="dialogVisible" width="480px">
+      <el-dialog
+        :title="editingId ? '编辑系统' : '新增系统'"
+        :visible.sync="dialogVisible"
+        width="480px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form ref="form" :model="form" :rules="rules" label-width="80px">
           <el-form-item label="名称" prop="name">
             <el-input v-model="form.name" placeholder="请输入系统名称" />

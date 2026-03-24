@@ -117,8 +117,8 @@ export default {
 }
 
 .sidebar {
-  background-color: #ffffff;
-  border-right: 1px solid #f0f0f0;
+  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+  border-right: none;
   overflow-y: auto;
   flex-shrink: 0;
 }
@@ -127,12 +127,33 @@ export default {
   display: flex;
   align-items: center;
   padding: 20px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .logo {
   flex-shrink: 0;
   margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.logo svg {
+  width: 24px;
+  height: 24px;
+}
+
+.logo svg path {
+  stroke: white;
+}
+
+.logo svg circle {
+  fill: rgba(255, 255, 255, 0.2);
 }
 
 .app-info {
@@ -144,20 +165,70 @@ export default {
   margin: 0 0 4px 0;
   font-size: 18px;
   font-weight: 600;
-  color: #303133;
+  color: #ffffff;
   line-height: 1.2;
 }
 
 .app-subtitle {
   margin: 0;
   font-size: 12px;
-  color: #909399;
+  color: rgba(255, 255, 255, 0.85);
   line-height: 1.2;
 }
 
 .nav-menu {
   border: none;
   height: calc(100vh - 120px);
+  background: transparent;
+}
+
+.nav-menu::v-deep .el-menu-item,
+.nav-menu::v-deep .el-submenu__title {
+  border-radius: 8px;
+  margin: 4px 12px;
+  height: 44px;
+  line-height: 44px;
+  padding-left: 16px !important;
+  transition: all 0.3s ease;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.nav-menu::v-deep .el-menu-item:hover,
+.nav-menu::v-deep .el-submenu__title:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.nav-menu::v-deep .el-menu-item.is-active {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.nav-menu::v-deep .el-submenu .el-menu {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.nav-menu::v-deep .el-submenu .el-menu-item {
+  margin: 2px 8px;
+  padding-left: 28px !important;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.nav-menu::v-deep .el-submenu .el-menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.nav-menu::v-deep .el-submenu .el-menu-item.is-active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.nav-menu::v-deep .el-menu-item i,
+.nav-menu::v-deep .el-submenu__title i {
+  margin-right: 8px;
+  font-size: 16px;
 }
 
 .header {
@@ -179,6 +250,10 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 16px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+  border-radius: 20px;
+  border: 1px solid #e0e6ed;
 }
 
 .username {
@@ -187,7 +262,8 @@ export default {
 }
 
 .user-avatar {
-  background-color: #409eff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: 2px solid #ffffff;
 }
 
 .logout-btn {

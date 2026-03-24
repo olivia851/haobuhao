@@ -1,27 +1,27 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">指标管理</h2>
+      <h2 class="page-title">指标管理</h2>
 
       <!-- 维度管理区域 -->
-      <div style="margin-bottom: var(--spacing-lg); padding: var(--spacing-md); border: 1px solid var(--color-border-base); border-radius: 4px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-sm);">
-          <h3 style="margin: 0;">维度</h3>
-          <el-button type="primary" size="mini" icon="el-icon-plus" @click="showDimDialog(null)">新增维度</el-button>
+      <div class="section-box">
+        <div class="section-header">
+          <h3 class="section-title">维度</h3>
+          <el-button type="primary" size="small" icon="el-icon-plus" @click="showDimDialog(null)">新增维度</el-button>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <div class="tags-container">
           <el-tag v-for="dim in dimensions" :key="dim.id" size="medium" closable
             @close="handleDeleteDim(dim)" @click="showDimDialog(dim)"
-            style="cursor: pointer;">
+            class="dimension-tag">
             {{ dim.name }}
           </el-tag>
-          <span v-if="!dimensions.length" style="color: var(--color-text-tip);">暂无维度</span>
+          <span v-if="!dimensions.length" class="empty-text">暂无维度</span>
         </div>
       </div>
 
       <!-- 指标列表 -->
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-sm);">
-        <h3 style="margin: 0;">指标列表</h3>
+      <div class="section-header" style="margin-top: 24px;">
+        <h3 class="section-title">指标列表</h3>
         <div>
           <el-select v-model="filterDimensionId" placeholder="全部维度" clearable size="small" style="width: 140px; margin-right: 8px;" @change="loadIndicators">
             <el-option v-for="d in dimensions" :key="d.id" :label="d.name" :value="d.id" />
@@ -30,22 +30,21 @@
         </div>
       </div>
 
-      <el-table :data="indicators" stripe border size="small"
-        :header-cell-style="{ background: 'var(--table-header-bg)' }">
+      <el-table :data="indicators" stripe>
         <el-table-column prop="name" label="指标名称" min-width="180" />
         <el-table-column label="维度" width="70">
           <template slot-scope="{ row }">
-            <span class="tag-dimension">{{ row.dimension }}</span>
+            <span class="entity-dimension">{{ row.dimension }}</span>
           </template>
         </el-table-column>
         <el-table-column label="类别" width="80">
           <template slot-scope="{ row }">
-            <span class="tag-category">{{ row.category }}</span>
+            <span class="entity-category">{{ row.category }}</span>
           </template>
         </el-table-column>
         <el-table-column label="小类" width="100">
           <template slot-scope="{ row }">
-            <span class="tag-subcategory">{{ row.subCategory }}</span>
+            <span class="entity-subcategory">{{ row.subCategory }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="formulaDesc" label="计算公式" min-width="200" />
@@ -60,13 +59,19 @@
         <el-table-column label="操作" width="110" align="center">
           <template slot-scope="{ row }">
             <el-button type="text" size="small" @click="showIndDialog(row)">编辑</el-button>
-            <el-button type="text" size="small" style="color: var(--color-danger);" @click="handleDeleteInd(row)">删除</el-button>
+            <el-button type="text" size="small" style="color: #f56c6c;" @click="handleDeleteInd(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
 
       <!-- 维度弹窗 -->
-      <el-dialog :title="dimForm.id ? '编辑维度' : '新增维度'" :visible.sync="dimDialogVisible" width="400px">
+      <el-dialog
+        :title="dimForm.id ? '编辑维度' : '新增维度'"
+        :visible.sync="dimDialogVisible"
+        width="400px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form :model="dimForm" label-width="60px" size="small">
           <el-form-item label="名称">
             <el-input v-model="dimForm.name" placeholder="请输入维度名称" />
@@ -82,7 +87,13 @@
       </el-dialog>
 
       <!-- 指标弹窗 -->
-      <el-dialog :title="indForm.id ? '编辑指标' : '新增指标'" :visible.sync="indDialogVisible" width="600px">
+      <el-dialog
+        :title="indForm.id ? '编辑指标' : '新增指标'"
+        :visible.sync="indDialogVisible"
+        width="600px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form :model="indForm" label-width="80px" size="small">
           <el-form-item label="指标名称">
             <el-input v-model="indForm.name" placeholder="请输入指标名称" />
@@ -149,6 +160,65 @@
   </div>
 </template>
 
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.section-box {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 0;
+  color: #303133;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.dimension-tag {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dimension-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+}
+
+.empty-text {
+  color: #909399;
+  font-size: 14px;
+}
+</style>
+
 <script>
 import { getDimensions, createDimension, updateDimension, deleteDimension } from '@/api/dimension'
 import { getIndicators, createIndicator, updateIndicator, deleteIndicator } from '@/api/indicator'
@@ -171,7 +241,7 @@ export default {
         formulaDesc: '', unit: '', polarity: '', dataSource: '',
         extractionMethod: '人工', sortOrder: 0
       },
-      unitOptions: ['个数', '百分比', '次数', '小时', '人日', '系数', '个数/级别', '分数', '流程数量等']
+      unitOptions: ['个', '%', '次', '小时', '人日']
     }
   },
   created() {

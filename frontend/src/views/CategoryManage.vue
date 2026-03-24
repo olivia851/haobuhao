@@ -1,24 +1,27 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">类别管理</h2>
+      <h2 class="page-title">类别管理</h2>
 
       <el-row :gutter="24">
         <!-- 左侧：类别列表 -->
         <el-col :span="10">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-sm);">
-            <h3>类别</h3>
+          <div class="section-header">
+            <h3 class="section-title">类别</h3>
             <el-button type="primary" size="small" icon="el-icon-plus" @click="showCatDialog(null)">新增类别</el-button>
           </div>
-          <el-table :data="categories" stripe border size="small" highlight-current-row
-            :header-cell-style="{ background: 'var(--table-header-bg)' }"
+          <el-table :data="categories" stripe highlight-current-row
             @current-change="handleCatSelect">
-            <el-table-column prop="name" label="类别名称" />
+            <el-table-column prop="name" label="类别名称">
+              <template slot-scope="{ row }">
+                <span class="entity-category">{{ row.name }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="sortOrder" label="排序" width="60" align="center" />
             <el-table-column label="操作" width="120" align="center">
               <template slot-scope="{ row }">
                 <el-button type="text" size="small" @click.stop="showCatDialog(row)">编辑</el-button>
-                <el-button type="text" size="small" style="color: var(--color-danger);" @click.stop="handleDeleteCat(row)">删除</el-button>
+                <el-button type="text" size="small" style="color: #f56c6c;" @click.stop="handleDeleteCat(row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -26,18 +29,21 @@
 
         <!-- 右侧：小类列表 -->
         <el-col :span="14">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-sm);">
-            <h3>{{ selectedCat ? selectedCat.name + ' - 小类' : '请选择类别' }}</h3>
+          <div class="section-header">
+            <h3 class="section-title">{{ selectedCat ? selectedCat.name + ' - 小类' : '请选择类别' }}</h3>
             <el-button type="primary" size="small" icon="el-icon-plus" :disabled="!selectedCat" @click="showSubDialog(null)">新增小类</el-button>
           </div>
-          <el-table :data="currentSubs" stripe border size="small"
-            :header-cell-style="{ background: 'var(--table-header-bg)' }">
-            <el-table-column prop="name" label="小类名称" />
+          <el-table :data="currentSubs" stripe>
+            <el-table-column prop="name" label="小类名称">
+              <template slot-scope="{ row }">
+                <span class="entity-subcategory">{{ row.name }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="sortOrder" label="排序" width="60" align="center" />
             <el-table-column label="操作" width="120" align="center">
               <template slot-scope="{ row }">
                 <el-button type="text" size="small" @click="showSubDialog(row)">编辑</el-button>
-                <el-button type="text" size="small" style="color: var(--color-danger);" @click="handleDeleteSub(row)">删除</el-button>
+                <el-button type="text" size="small" style="color: #f56c6c;" @click="handleDeleteSub(row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -45,7 +51,13 @@
       </el-row>
 
       <!-- 类别弹窗 -->
-      <el-dialog :title="catForm.id ? '编辑类别' : '新增类别'" :visible.sync="catDialogVisible" width="400px">
+      <el-dialog
+        :title="catForm.id ? '编辑类别' : '新增类别'"
+        :visible.sync="catDialogVisible"
+        width="400px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form :model="catForm" label-width="80px" size="small">
           <el-form-item label="名称">
             <el-input v-model="catForm.name" placeholder="请输入类别名称" />
@@ -61,7 +73,13 @@
       </el-dialog>
 
       <!-- 小类弹窗 -->
-      <el-dialog :title="subForm.id ? '编辑小类' : '新增小类'" :visible.sync="subDialogVisible" width="400px">
+      <el-dialog
+        :title="subForm.id ? '编辑小类' : '新增小类'"
+        :visible.sync="subDialogVisible"
+        width="400px"
+        :modal-append-to-body="true"
+        :append-to-body="true"
+        :destroy-on-close="true">
         <el-form :model="subForm" label-width="80px" size="small">
           <el-form-item label="名称">
             <el-input v-model="subForm.name" placeholder="请输入小类名称" />
@@ -78,6 +96,33 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 0;
+  color: #303133;
+  font-weight: 600;
+  font-size: 16px;
+}
+</style>
 
 <script>
 import { getCategories, createCategory, updateCategory, deleteCategory, createSubCategory, updateSubCategory, deleteSubCategory } from '@/api/category'

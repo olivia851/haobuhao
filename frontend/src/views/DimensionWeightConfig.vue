@@ -1,57 +1,99 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">维度权重配置</h2>
-      
+      <h2 class="page-title">维度权重配置</h2>
+
       <!-- 固定提示词 -->
-      <el-alert 
-        type="info" 
-        :closable="false" 
-        show-icon
-        style="margin-bottom: var(--spacing-md);"
-      >
-        <strong>所有权重总和必须等于100%</strong>
-      </el-alert>
+      <div class="info-alert">
+        <i class="el-icon-info"></i>
+        <span>所有权重总和必须等于100%</span>
+      </div>
 
       <!-- 实时权重总和显示 -->
-      <el-alert 
-        v-if="dimSumWarning" 
-        type="warning" 
-        :closable="false" 
-        style="margin-bottom: var(--spacing-md);"
-      >
-        维度权重合计: {{ dimSum }}%（需等于 100%）
-      </el-alert>
-      <el-alert 
-        v-else 
-        type="success" 
-        :closable="false" 
-        style="margin-bottom: var(--spacing-md);"
-      >
-        ✓ 维度权重合计: {{ dimSum }}%（符合要求）
-      </el-alert>
+      <div :class="['weight-alert', dimSumWarning ? 'warning' : 'success']">
+        <i :class="dimSumWarning ? 'el-icon-warning' : 'el-icon-success'"></i>
+        <span>{{ dimSumWarning ? '维度权重合计: ' + dimSum + '%（需等于 100%）' : '✓ 维度权重合计: ' + dimSum + '%（符合要求）' }}</span>
+      </div>
 
-      <el-table :data="dimWeights" stripe border size="small"
-        :header-cell-style="{ background: 'var(--table-header-bg)' }">
-        <el-table-column label="维度" width="120">
+      <el-table :data="dimWeights" stripe>
+        <el-table-column label="维度" width="150">
           <template slot-scope="{ row }">
-            <span class="tag-dimension">{{ dimensionNameMap[row.targetId] || row.targetId }}</span>
+            <span class="entity-dimension">{{ dimensionNameMap[row.targetId] || row.targetId }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="权重(%)" width="200">
+        <el-table-column label="权重(%)" width="250">
           <template slot-scope="{ row }">
             <el-input-number v-model="row.weight" :precision="0" :step="1" :min="0" :max="100" size="small" />
           </template>
         </el-table-column>
+        <el-table-column label="权重进度" min-width="200">
+          <template slot-scope="{ row }">
+            <el-progress :percentage="row.weight" :stroke-width="12" :show-text="true"></el-progress>
+          </template>
+        </el-table-column>
       </el-table>
 
-      <div style="margin-top: var(--spacing-md);">
+      <div class="button-group">
         <el-button type="primary" :loading="saving" @click="handleSave">保存权重</el-button>
-        <el-button style="margin-left: var(--spacing-sm);" @click="$router.push('/indicator-weight-config')">配置指标权重</el-button>
+        <el-button @click="$router.push('/indicator-weight-config')">配置指标权重</el-button>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.info-alert {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #667eea;
+  font-weight: 500;
+}
+
+.weight-alert {
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.weight-alert.warning {
+  background: rgba(230, 162, 60, 0.1);
+  border: 1px solid rgba(230, 162, 60, 0.3);
+  color: #e6a23c;
+}
+
+.weight-alert.success {
+  background: rgba(103, 194, 58, 0.1);
+  border: 1px solid rgba(103, 194, 58, 0.3);
+  color: #67c23a;
+}
+
+.button-group {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+}
+</style>
 
 <script>
 import { getWeights, updateWeights } from '@/api/weight'
