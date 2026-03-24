@@ -16,6 +16,5 @@ public class IndicatorDataSaveRequest {
     public static class Item {
         private Long indicatorId;
         private BigDecimal actualValue;
-        private String qualitativeValue;
     }
 }

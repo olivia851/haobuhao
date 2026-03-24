@@ -28,8 +28,8 @@ public class IndicatorDataService {
 
     @Transactional
     public void save(IndicatorDataSaveRequest request) {
-        log.info("保存指标数据: systemId={}, periodId={}, items={}", 
-                request.getSystemId(), request.getPeriodId(), 
+        log.info("保存指标数据: systemId={}, periodId={}, items={}",
+                request.getSystemId(), request.getPeriodId(),
                 request.getItems() != null ? request.getItems().size() : 0);
 
         if (request.getSystemId() == null || request.getPeriodId() == null) {
@@ -51,14 +51,8 @@ public class IndicatorDataService {
                 errors.add("指标ID " + item.getIndicatorId() + " 不存在");
                 continue;
             }
-            if ("NEUTRAL".equals(def.getPolarity())) {
-                if (item.getQualitativeValue() == null || item.getQualitativeValue().isEmpty()) {
-                    errors.add("定性指标「" + def.getName() + "」缺少 qualitativeValue");
-                }
-            } else {
-                if (item.getActualValue() == null) {
-                    errors.add("定量指标「" + def.getName() + "」缺少 actualValue");
-                }
+            if (item.getActualValue() == null) {
+                errors.add("指标「" + def.getName() + "」缺少 actualValue");
             }
         }
         if (!errors.isEmpty()) {
@@ -75,7 +69,6 @@ public class IndicatorDataService {
             IndicatorData existing = indicatorDataMapper.selectOne(wrapper);
             if (existing != null) {
                 existing.setActualValue(item.getActualValue());
-                existing.setQualitativeValue(item.getQualitativeValue());
                 existing.setUpdatedAt(LocalDateTime.now());
                 indicatorDataMapper.updateById(existing);
             } else {
@@ -84,7 +77,6 @@ public class IndicatorDataService {
                 data.setPeriodId(request.getPeriodId());
                 data.setIndicatorId(item.getIndicatorId());
                 data.setActualValue(item.getActualValue());
-                data.setQualitativeValue(item.getQualitativeValue());
                 data.setCreatedAt(LocalDateTime.now());
                 data.setUpdatedAt(LocalDateTime.now());
                 indicatorDataMapper.insert(data);

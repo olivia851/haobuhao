@@ -25,7 +25,4 @@ public class IndicatorImportDTO {
 
     @ExcelProperty("实际值")
     private BigDecimal actualValue;
-
-    @ExcelProperty("定性值")
-    private String qualitativeValue;
 }

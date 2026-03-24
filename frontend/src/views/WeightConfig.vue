@@ -1,48 +1,76 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">权重配置</h2>
-
-      <el-alert v-if="dimSumWarning" type="warning" :closable="false" style="margin-bottom: var(--spacing-md);">
-        维度权重合计: {{ dimSum }}（需等于 1.0000）
+      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">指标权重配置</h2>
+      
+      <!-- 固定提示词 -->
+      <el-alert 
+        type="info" 
+        :closable="false" 
+        show-icon
+        style="margin-bottom: var(--spacing-md);"
+      >
+        <strong>所有权重总和必须等于100%</strong>
       </el-alert>
+      
+      <el-row :gutter="16" style="margin-bottom: var(--spacing-md);">
+        <el-col :span="8">
+          <el-select v-model="selectedDimensionId" placeholder="选择维度" @change="onDimensionChange" style="width: 100%;">
+            <el-option v-for="dim in dimensionList" :key="dim.id" :label="dim.name" :value="dim.id" />
+          </el-select>
+        </el-col>
+        <el-col :span="16" style="text-align: right;">
+          <el-button @click="$router.push('/dimension-weight-config')">配置维度权重</el-button>
+        </el-col>
+      </el-row>
 
-      <h3 style="margin-bottom: var(--spacing-sm);">维度权重</h3>
-      <el-table :data="dimWeights" stripe border size="small"
-        :header-cell-style="{ background: 'var(--table-header-bg)' }" style="margin-bottom: var(--spacing-lg);">
-        <el-table-column prop="targetId" label="维度" width="120" />
-        <el-table-column label="权重" width="200">
-          <template slot-scope="{ row }">
-            <el-input-number v-model="row.weight" :precision="4" :step="0.01" :min="0" :max="1" size="small" />
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div v-for="dim in dimensionOrder" :key="dim" style="margin-bottom: var(--spacing-lg);">
-        <h3 style="margin-bottom: var(--spacing-sm);">指标权重 - {{ dim }}</h3>
-        <el-alert v-if="indSumWarnings[dim]" type="warning" :closable="false" style="margin-bottom: var(--spacing-xs);">
-          {{ dim }} 指标权重合计: {{ indSums[dim] }}（需等于 1.0000）
+      <div v-if="!selectedDimensionId">
+        <el-empty description="请选择一个维度进行配置" />
+      </div>
+      <div v-else>
+        <!-- 实时权重总和显示 -->
+        <el-alert 
+          v-if="indSumWarning" 
+          type="warning" 
+          :closable="false" 
+          style="margin-bottom: var(--spacing-md);"
+        >
+          {{ selectedDimensionName }} 指标权重合计: {{ indSum }}%（需等于 100%）
         </el-alert>
-        <el-table :data="groupedIndWeights[dim] || []" stripe border size="small"
+        <el-alert 
+          v-else 
+          type="success" 
+          :closable="false" 
+          style="margin-bottom: var(--spacing-md);"
+        >
+          ✓ {{ selectedDimensionName }} 指标权重合计: {{ indSum }}%（符合要求）
+        </el-alert>
+
+        <el-table :data="currentIndWeights" stripe border size="small"
           :header-cell-style="{ background: 'var(--table-header-bg)' }">
           <el-table-column prop="indicatorName" label="指标名称" min-width="200" />
-          <el-table-column prop="dimension" label="维度" width="80" />
-          <el-table-column prop="unit" label="单位" width="100" />
-          <el-table-column prop="polarityLabel" label="指标性质" width="110" />
-          <el-table-column prop="qualitativeOptions" label="定性选项(参考)" min-width="150">
+          <el-table-column label="维度" width="80">
             <template slot-scope="{ row }">
-              {{ row.qualitativeOptions || '-' }}
+              <span class="tag-dimension">{{ row.dimensionName }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="权重" width="180">
+          <el-table-column prop="unit" label="单位" width="100" />
+          <el-table-column label="指标性质" width="110">
             <template slot-scope="{ row }">
-              <el-input-number v-model="row.weight" :precision="4" :step="0.01" :min="0" :max="1" size="small" />
+              {{ row.polarityLabel }}
+            </template>
+          </el-table-column>
+          <el-table-column label="权重(%)" width="180">
+            <template slot-scope="{ row }">
+              <el-input-number v-model="row.weight" :precision="0" :step="1" :min="0" :max="100" size="small" />
             </template>
           </el-table-column>
         </el-table>
-      </div>
 
-      <el-button type="primary" :loading="saving" @click="handleSave">保存权重</el-button>
+        <div style="margin-top: var(--spacing-md);">
+          <el-button type="primary" :loading="saving" @click="handleSave">保存权重</el-button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -50,24 +78,37 @@
 <script>
 import { getWeights, updateWeights } from '@/api/weight'
 import { getIndicators } from '@/api/indicator'
+import { getDimensions } from '@/api/dimension'
 
 const POLARITY_MAP = {
   POSITIVE: '正向指标↑',
-  NEGATIVE: '负向指标↓',
-  NEUTRAL: '/'
+  NEGATIVE: '负向指标↓'
 }
 
 export default {
-  name: 'WeightConfig',
+  name: 'IndicatorWeightConfig',
   data() {
     return {
       weights: [],
       indicators: [],
+      dimensionList: [],
+      selectedDimensionId: null,
       saving: false,
-      dimensionOrder: ['安全', '稳定', '实用', '好用', '智能']
+      // 添加本地权重数据用于实时计算
+      localWeights: []
     }
   },
   computed: {
+    dimensionNameMap() {
+      const map = {}
+      for (const dim of this.dimensionList) {
+        map[String(dim.id)] = dim.name
+      }
+      return map
+    },
+    selectedDimensionName() {
+      return this.dimensionNameMap[this.selectedDimensionId] || ''
+    },
     dimWeights() {
       return this.weights.filter(w => w.targetType === 'DIMENSION')
     },
@@ -79,50 +120,41 @@ export default {
       return map
     },
     enrichedIndWeights() {
-      return this.weights
+      // 使用localWeights进行实时计算
+      const weightsToUse = this.localWeights.length > 0 ? this.localWeights : this.weights
+      return weightsToUse
         .filter(w => w.targetType === 'INDICATOR')
         .map(w => {
           const ind = this.indicatorMap[w.targetId] || {}
           return {
             ...w,
             indicatorName: ind.name || w.targetId,
-            dimension: ind.dimension || '',
+            dimensionId: ind.dimensionId || null,
+            dimensionName: this.dimensionNameMap[String(ind.dimensionId)] || '',
             unit: ind.unit || '',
             polarity: ind.polarity || '',
-            polarityLabel: POLARITY_MAP[ind.polarity] || ind.polarity || '',
-            qualitativeOptions: this.formatOptions(ind.qualitativeOptions)
+            polarityLabel: POLARITY_MAP[ind.polarity] || ind.polarity || ''
           }
         })
     },
-    groupedIndWeights() {
-      const groups = {}
-      for (const w of this.enrichedIndWeights) {
-        const dim = w.dimension || '未分类'
-        if (!groups[dim]) groups[dim] = []
-        groups[dim].push(w)
-      }
-      return groups
+    currentIndWeights() {
+      if (!this.selectedDimensionId) return []
+      return this.enrichedIndWeights.filter(w => w.dimensionId === this.selectedDimensionId)
     },
-    indSums() {
-      const sums = {}
-      for (const dim of this.dimensionOrder) {
-        const items = this.groupedIndWeights[dim] || []
-        sums[dim] = items.reduce((sum, w) => sum + (w.weight || 0), 0).toFixed(4)
-      }
-      return sums
+    indSum() {
+      return this.currentIndWeights.reduce((sum, w) => sum + (w.weight || 0), 0)
     },
-    indSumWarnings() {
-      const warnings = {}
-      for (const dim of this.dimensionOrder) {
-        warnings[dim] = Math.abs(parseFloat(this.indSums[dim]) - 1.0) > 0.0001
-      }
-      return warnings
-    },
-    dimSum() {
-      return this.dimWeights.reduce((sum, w) => sum + (w.weight || 0), 0).toFixed(4)
-    },
-    dimSumWarning() {
-      return Math.abs(parseFloat(this.dimSum) - 1.0) > 0.0001
+    indSumWarning() {
+      return this.indSum !== 100
+    }
+  },
+  watch: {
+    // 监听权重变化，同步到本地数据
+    weights: {
+      handler(newWeights) {
+        this.localWeights = [...newWeights]
+      },
+      immediate: true
     }
   },
   created() {
@@ -130,28 +162,32 @@ export default {
   },
   methods: {
     async loadData() {
-      const [weightRes, indRes] = await Promise.all([getWeights(), getIndicators()])
+      const [weightRes, indRes, dimRes] = await Promise.all([
+        getWeights(), getIndicators(), getDimensions()
+      ])
       this.weights = weightRes.data
       this.indicators = indRes.data
-    },
-    formatOptions(json) {
-      if (!json) return ''
-      try {
-        const arr = JSON.parse(json)
-        return Array.isArray(arr) ? arr.join('、') : json
-      } catch {
-        return json
+      this.dimensionList = dimRes.data
+      
+      // 默认选中第一个维度
+      if (this.dimensionList.length > 0) {
+        this.selectedDimensionId = this.dimensionList[0].id
       }
+    },
+    onDimensionChange() {
+      // 维度切换时重置滚动位置等
     },
     async handleSave() {
       this.saving = true
       try {
-        const items = this.weights.map(w => ({
+        const items = this.currentIndWeights.map(w => ({
           targetType: w.targetType,
           targetId: w.targetId,
           weight: w.weight
         }))
         await updateWeights({ items })
+        // 保存成功后更新原始权重数据
+        this.weights = this.localWeights
         this.$message.success('权重保存成功，得分已重新计算')
       } finally {
         this.saving = false

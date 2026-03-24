@@ -39,6 +39,9 @@ import './styles/theme.css'
 
 Vue.config.productionTip = false
 
+// 应用初始化时同步认证状态
+store.dispatch('auth/initAuth')
+
 new Vue({
   router,
   store,

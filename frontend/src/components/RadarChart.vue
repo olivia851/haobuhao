@@ -19,10 +19,32 @@ export default {
         max: 100
       }))
 
+      const seriesData = [
+        {
+          value: dims.map(d => d.score),
+          name: this.systemName,
+          areaStyle: { opacity: 0.3 },
+          lineStyle: { width: 2 }
+        }
+      ]
+
+      const legendData = [this.systemName]
+
+      // 如果有部门平均数据则显示
+      if (dims.some(d => d.departmentAvg != null)) {
+        seriesData.push({
+          value: dims.map(d => d.departmentAvg),
+          name: '部门平均',
+          areaStyle: { opacity: 0.1 },
+          lineStyle: { type: 'dashed', width: 2 }
+        })
+        legendData.push('部门平均')
+      }
+
       return {
         tooltip: {},
         legend: {
-          data: [this.systemName, '部门平均'],
+          data: legendData,
           bottom: 0
         },
         radar: {
@@ -38,20 +60,7 @@ export default {
         },
         series: [{
           type: 'radar',
-          data: [
-            {
-              value: dims.map(d => d.score),
-              name: this.systemName,
-              areaStyle: { opacity: 0.3 },
-              lineStyle: { width: 2 }
-            },
-            {
-              value: dims.map(d => d.departmentAvg),
-              name: '部门平均',
-              areaStyle: { opacity: 0.1 },
-              lineStyle: { type: 'dashed', width: 2 }
-            }
-          ]
+          data: seriesData
         }]
       }
     }

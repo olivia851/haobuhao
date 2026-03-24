@@ -35,10 +35,10 @@ public class ScoreCalculationService {
         Map<Long, IndicatorDefinition> defMap = indicatorDefinitionMapper.selectList(null)
                 .stream().collect(Collectors.toMap(IndicatorDefinition::getId, d -> d));
 
-        // 2. 加载权重配置
+        // 2. 加载权重配置（百分比整数）
         List<WeightConfig> weights = weightConfigMapper.selectList(null);
-        Map<String, BigDecimal> dimWeightMap = new HashMap<>();
-        Map<String, BigDecimal> indWeightMap = new HashMap<>();
+        Map<String, Integer> dimWeightMap = new HashMap<>();   // dimensionId -> weight%
+        Map<String, Integer> indWeightMap = new HashMap<>();   // indicatorId -> weight%
         for (WeightConfig w : weights) {
             if ("DIMENSION".equals(w.getTargetType())) {
                 dimWeightMap.put(w.getTargetId(), w.getWeight());
@@ -80,13 +80,13 @@ public class ScoreCalculationService {
             Long systemId = entry.getKey();
             List<IndicatorData> systemData = entry.getValue();
 
-            // 指标级得分
-            Map<String, List<BigDecimal>> dimScores = new HashMap<>(); // dimension -> [weighted scores]
-            Map<String, BigDecimal> dimWeightSum = new HashMap<>();
+            // 指标级得分 - 按维度分组
+            Map<Long, List<BigDecimal>> dimScores = new HashMap<>(); // dimensionId -> [weighted scores]
+            Map<Long, Integer> dimWeightSum = new HashMap<>();       // dimensionId -> sum of indicator weights
 
             for (IndicatorData data : systemData) {
                 IndicatorDefinition def = defMap.get(data.getIndicatorId());
-                if (def == null || "NEUTRAL".equals(def.getPolarity())) continue;
+                if (def == null) continue;
                 if (data.getActualValue() == null) continue;
 
                 BigDecimal min = minMap.getOrDefault(data.getIndicatorId(), BigDecimal.ZERO);
@@ -122,49 +122,50 @@ public class ScoreCalculationService {
                 results.add(indResult);
 
                 // 累加维度得分
-                String dim = def.getDimension();
-                BigDecimal indWeight = indWeightMap.getOrDefault(String.valueOf(def.getId()), BigDecimal.ZERO);
-                dimScores.computeIfAbsent(dim, k -> new ArrayList<>()).add(score.multiply(indWeight));
-                dimWeightSum.merge(dim, indWeight, BigDecimal::add);
+                Long dimId = def.getDimensionId();
+                int indWeight = indWeightMap.getOrDefault(String.valueOf(def.getId()), 0);
+                BigDecimal weightedScore = score.multiply(new BigDecimal(indWeight));
+                dimScores.computeIfAbsent(dimId, k -> new ArrayList<>()).add(weightedScore);
+                dimWeightSum.merge(dimId, indWeight, Integer::sum);
             }
 
             // 维度级得分
             BigDecimal totalScore = BigDecimal.ZERO;
-            BigDecimal totalDimWeight = BigDecimal.ZERO;
+            int totalDimWeight = 0;
 
-            for (String dim : dimScores.keySet()) {
-                List<BigDecimal> weighted = dimScores.get(dim);
-                BigDecimal wSum = dimWeightSum.get(dim);
+            for (Long dimId : dimScores.keySet()) {
+                List<BigDecimal> weighted = dimScores.get(dimId);
+                int wSum = dimWeightSum.getOrDefault(dimId, 0);
                 BigDecimal dimScore;
-                if (wSum.compareTo(BigDecimal.ZERO) == 0) {
+                if (wSum == 0) {
                     dimScore = BigDecimal.ZERO;
                 } else {
                     dimScore = weighted.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
-                            .divide(wSum, 4, RoundingMode.HALF_UP);
+                            .divide(new BigDecimal(wSum), 4, RoundingMode.HALF_UP);
                 }
                 dimScore = dimScore.setScale(2, RoundingMode.HALF_UP);
 
                 ScoreResult dimResult = new ScoreResult();
                 dimResult.setSystemId(systemId);
                 dimResult.setPeriodId(periodId);
-                dimResult.setDimension(dim);
+                dimResult.setDimensionId(dimId);
                 dimResult.setScoreType("DIMENSION");
                 dimResult.setScore(dimScore);
                 dimResult.setWeightVersion(weightVersion);
                 dimResult.setCalculatedAt(LocalDateTime.now());
                 results.add(dimResult);
 
-                BigDecimal dw = dimWeightMap.getOrDefault(dim, BigDecimal.ZERO);
-                totalScore = totalScore.add(dimScore.multiply(dw));
-                totalDimWeight = totalDimWeight.add(dw);
+                int dw = dimWeightMap.getOrDefault(String.valueOf(dimId), 0);
+                totalScore = totalScore.add(dimScore.multiply(new BigDecimal(dw)));
+                totalDimWeight += dw;
             }
 
             // 总分
             BigDecimal finalTotal;
-            if (totalDimWeight.compareTo(BigDecimal.ZERO) == 0) {
+            if (totalDimWeight == 0) {
                 finalTotal = BigDecimal.ZERO;
             } else {
-                finalTotal = totalScore.divide(totalDimWeight, 2, RoundingMode.HALF_UP);
+                finalTotal = totalScore.divide(new BigDecimal(totalDimWeight), 2, RoundingMode.HALF_UP);
             }
 
             ScoreResult totalResult = new ScoreResult();

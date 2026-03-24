@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -16,6 +15,6 @@ public class WeightConfig {
     private Long id;
     private String targetType;
     private String targetId;
-    private BigDecimal weight;
+    private Integer weight;
     private LocalDateTime updatedAt;
 }

@@ -1,6 +1,6 @@
 const state = {
-  authenticated: !!sessionStorage.getItem('username'),
-  username: sessionStorage.getItem('username') || ''
+  authenticated: false,
+  username: ''
 }
 
 const mutations = {
@@ -12,6 +12,16 @@ const mutations = {
     } else {
       sessionStorage.removeItem('username')
     }
+  },
+  INIT_AUTH_FROM_STORAGE(state) {
+    const username = sessionStorage.getItem('username')
+    if (username) {
+      state.authenticated = true
+      state.username = username
+    } else {
+      state.authenticated = false
+      state.username = ''
+    }
   }
 }
 
@@ -21,6 +31,9 @@ const actions = {
   },
   logout({ commit }) {
     commit('SET_AUTH', { authenticated: false, username: '' })
+  },
+  initAuth({ commit }) {
+    commit('INIT_AUTH_FROM_STORAGE')
   }
 }
 

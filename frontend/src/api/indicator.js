@@ -4,6 +4,18 @@ export function getIndicators(params) {
   return request.get('/indicators', { params })
 }
 
+export function createIndicator(data) {
+  return request.post('/indicators', data)
+}
+
+export function updateIndicator(id, data) {
+  return request.put(`/indicators/${id}`, data)
+}
+
+export function deleteIndicator(id) {
+  return request.delete(`/indicators/${id}`)
+}
+
 export function getIndicatorData(params) {
   return request.get('/indicator-data', { params })
 }

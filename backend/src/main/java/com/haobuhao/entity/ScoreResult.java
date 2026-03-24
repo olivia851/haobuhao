@@ -17,7 +17,7 @@ public class ScoreResult {
     private Long systemId;
     private Long periodId;
     private Long indicatorId;
-    private String dimension;
+    private Long dimensionId;
     private String scoreType;
     private BigDecimal score;
     private Integer weightVersion;

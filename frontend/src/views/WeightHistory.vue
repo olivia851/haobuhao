@@ -14,10 +14,22 @@
       <el-table v-if="history.length" :data="history" stripe border size="small"
         :header-cell-style="{ background: 'var(--table-header-bg)' }">
         <el-table-column prop="changedAt" label="时间" width="180" />
-        <el-table-column prop="targetType" label="类型" width="120" />
+        <el-table-column label="类型" width="120">
+          <template slot-scope="{ row }">
+            {{ row.targetType === 'DIMENSION' ? '维度' : '指标' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="targetId" label="目标" width="120" />
-        <el-table-column prop="oldWeight" label="修改前" width="100" align="right" />
-        <el-table-column prop="newWeight" label="修改后" width="100" align="right" />
+        <el-table-column label="修改前" width="100" align="right">
+          <template slot-scope="{ row }">
+            {{ row.oldWeight != null ? row.oldWeight + '%' : '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="修改后" width="100" align="right">
+          <template slot-scope="{ row }">
+            {{ row.newWeight != null ? row.newWeight + '%' : '-' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="changedBy" label="修改人" width="120" />
         <el-table-column prop="version" label="版本" width="80" align="right" />
       </el-table>
