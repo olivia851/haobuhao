@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">数据录入</h2>
+      <h2 class="page-title">数据录入</h2>
       <el-row :gutter="16" style="margin-bottom: var(--spacing-md);">
         <el-col :span="6">
           <el-select v-model="systemId" placeholder="选择系统" style="width: 100%;" @change="loadData">
@@ -43,7 +43,7 @@
       <div v-else>
         <div v-for="dim in dimensionList" :key="dim.id" style="margin-bottom: var(--spacing-lg);">
           <h3 v-if="groupedIndicators[dim.id] && groupedIndicators[dim.id].length"
-            style="margin-bottom: var(--spacing-sm); color: var(--color-text-main); font-weight: var(--font-weight-medium);">{{ dim.name }}</h3>
+            class="section-title">{{ dim.name }}</h3>
           <el-table v-if="groupedIndicators[dim.id] && groupedIndicators[dim.id].length"
             :data="groupedIndicators[dim.id]" stripe border size="small"
             :header-cell-style="{ background: 'var(--table-header-bg)' }">
@@ -226,3 +226,23 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.section-title {
+  color: #303133;
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+</style>

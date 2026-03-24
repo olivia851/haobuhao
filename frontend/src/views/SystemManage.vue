@@ -1,10 +1,7 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
-        <h2 style="color: var(--color-text-main); font-weight: var(--font-weight-bold);">系统管理</h2>
-        <el-button type="primary" icon="el-icon-plus" @click="openDialog(null)">新增系统</el-button>
-      </div>
+      <h2 class="page-title">系统管理</h2>
 
       <el-table v-if="systems.length" :data="systems" stripe border size="small"
         :header-cell-style="{ background: 'var(--table-header-bg)' }">
@@ -93,3 +90,16 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+</style>

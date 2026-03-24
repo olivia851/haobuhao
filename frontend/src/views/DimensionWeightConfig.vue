@@ -1,13 +1,7 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 class="page-title">维度权重配置</h2>
-
-      <!-- 固定提示词 -->
-      <div class="info-alert">
-        <i class="el-icon-info"></i>
-        <span>所有权重总和必须等于100%</span>
-      </div>
+      <h2 class="page-title">维度权重配置 <span class="tip-text"><i class="el-icon-warning-outline"></i> 所有权重总和必须等于100%</span></h2>
 
       <!-- 实时权重总和显示 -->
       <div :class="['weight-alert', dimSumWarning ? 'warning' : 'success']">
@@ -51,6 +45,17 @@
   color: #303133;
   font-weight: 600;
   font-size: 24px;
+}
+
+.tip-text {
+  color: #f56c6c;
+  font-size: 13px;
+  font-weight: 500;
+  margin-left: 16px;
+}
+
+.tip-text i {
+  margin-right: 4px;
 }
 
 .info-alert {

@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">指标明细</h2>
+      <h2 class="page-title">指标明细</h2>
       <el-row :gutter="16" style="margin-bottom: var(--spacing-md);">
         <el-col :span="6">
           <el-select v-model="systemId" placeholder="选择系统" style="width: 100%;" @change="loadDetail">
@@ -101,3 +101,16 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+</style>

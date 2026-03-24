@@ -50,6 +50,11 @@
                 <span class="entity-category">{{ row.category }}</span>
               </template>
             </el-table-column>
+            <el-table-column label="小类" width="120">
+              <template slot-scope="{ row }">
+                <span class="entity-subcategory">{{ row.subCategory }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="actualValue" label="原始值" width="120" align="right" />
             <el-table-column prop="unit" label="单位" width="80" />
             <el-table-column prop="score" label="得分" width="80" align="right" />
@@ -126,11 +131,12 @@
   color: #303133;
   font-weight: 600;
   margin-bottom: 16px;
-  font-size: 18px;
+  font-size: 16px;
 }
 </style>
 
 <script>
+import '@/styles/entity-styles.css'
 import { getSystems } from '@/api/system'
 import { getPeriods } from '@/api/period'
 import { getRadarData, getScoreDetail } from '@/api/score'

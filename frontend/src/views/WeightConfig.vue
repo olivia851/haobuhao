@@ -1,55 +1,40 @@
 <template>
   <div class="page-container">
     <div class="card-container">
-      <h2 style="margin-bottom: var(--spacing-md); color: var(--color-text-main); font-weight: var(--font-weight-bold);">指标权重配置</h2>
-      
-      <!-- 固定提示词 -->
-      <el-alert 
-        type="info" 
-        :closable="false" 
-        show-icon
-        style="margin-bottom: var(--spacing-md);"
-      >
-        <strong>所有权重总和必须等于100%</strong>
-      </el-alert>
-      
-      <el-row :gutter="16" style="margin-bottom: var(--spacing-md);">
-        <el-col :span="8">
-          <el-select v-model="selectedDimensionId" placeholder="选择维度" @change="onDimensionChange" style="width: 100%;">
-            <el-option v-for="dim in dimensionList" :key="dim.id" :label="dim.name" :value="dim.id" />
-          </el-select>
-        </el-col>
-        <el-col :span="16" style="text-align: right;">
-          <el-button @click="$router.push('/dimension-weight-config')">配置维度权重</el-button>
-        </el-col>
-      </el-row>
+      <h2 class="page-title">指标权重配置 <span class="tip-text"><i class="el-icon-warning-outline"></i> 所有权重总和必须等于100%</span></h2>
 
       <div v-if="!selectedDimensionId">
+        <el-row :gutter="16" style="margin-bottom: 24px;">
+          <el-col :span="8">
+            <el-select v-model="selectedDimensionId" placeholder="选择维度" @change="onDimensionChange" style="width: 100%;">
+              <el-option v-for="dim in dimensionList" :key="dim.id" :label="dim.name" :value="dim.id" />
+            </el-select>
+          </el-col>
+        </el-row>
         <el-empty description="请选择一个维度进行配置" />
       </div>
       <div v-else>
         <!-- 实时权重总和显示 -->
-        <el-alert 
-          v-if="indSumWarning" 
-          type="warning" 
-          :closable="false" 
-          style="margin-bottom: var(--spacing-md);"
-        >
-          {{ selectedDimensionName }} 指标权重合计: {{ indSum }}%（需等于 100%）
-        </el-alert>
-        <el-alert 
-          v-else 
-          type="success" 
-          :closable="false" 
-          style="margin-bottom: var(--spacing-md);"
-        >
-          ✓ {{ selectedDimensionName }} 指标权重合计: {{ indSum }}%（符合要求）
-        </el-alert>
+        <div :class="['weight-alert', indSumWarning ? 'warning' : 'success']">
+          <i :class="indSumWarning ? 'el-icon-warning' : 'el-icon-success'"></i>
+          <span>{{ indSumWarning ? selectedDimensionName + ' 指标权重合计: ' + indSum + '%（需等于 100%）' : '✓ ' + selectedDimensionName + ' 指标权重合计: ' + indSum + '%（符合要求）' }}</span>
+        </div>
 
-        <el-table :data="currentIndWeights" stripe border size="small"
-          :header-cell-style="{ background: 'var(--table-header-bg)' }">
-          <el-table-column prop="indicatorName" label="指标名称" min-width="200" />
-          <el-table-column label="维度" width="80">
+        <el-row :gutter="16" style="margin-bottom: 24px;">
+          <el-col :span="8">
+            <el-select v-model="selectedDimensionId" placeholder="选择维度" @change="onDimensionChange" style="width: 100%;">
+              <el-option v-for="dim in dimensionList" :key="dim.id" :label="dim.name" :value="dim.id" />
+            </el-select>
+          </el-col>
+        </el-row>
+
+        <el-table :data="currentIndWeights" stripe>
+          <el-table-column label="指标名称" min-width="150">
+            <template slot-scope="{ row }">
+              <span class="entity-indicator">{{ row.indicatorName }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="维度" width="100">
             <template slot-scope="{ row }">
               <span class="tag-dimension">{{ row.dimensionName }}</span>
             </template>
@@ -60,20 +45,78 @@
               {{ row.polarityLabel }}
             </template>
           </el-table-column>
-          <el-table-column label="权重(%)" width="180">
+          <el-table-column label="权重(%)" width="250">
             <template slot-scope="{ row }">
               <el-input-number v-model="row.weight" :precision="0" :step="1" :min="0" :max="100" size="small" />
             </template>
           </el-table-column>
+          <el-table-column label="权重进度" min-width="200">
+            <template slot-scope="{ row }">
+              <el-progress :percentage="row.weight" :stroke-width="12" :show-text="true"></el-progress>
+            </template>
+          </el-table-column>
         </el-table>
 
-        <div style="margin-top: var(--spacing-md);">
+        <div class="button-group">
           <el-button type="primary" :loading="saving" @click="handleSave">保存权重</el-button>
+          <el-button @click="$router.push('/dimension-weight-config')">配置维度权重</el-button>
         </div>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.page-container {
+  padding: 24px;
+}
+
+.page-title {
+  margin-bottom: 24px;
+  color: #303133;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.tip-text {
+  color: #f56c6c;
+  font-size: 13px;
+  font-weight: 500;
+  margin-left: 16px;
+}
+
+.tip-text i {
+  margin-right: 4px;
+}
+
+.weight-alert {
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.weight-alert.warning {
+  background: rgba(230, 162, 60, 0.1);
+  border: 1px solid rgba(230, 162, 60, 0.3);
+  color: #e6a23c;
+}
+
+.weight-alert.success {
+  background: rgba(103, 194, 58, 0.1);
+  border: 1px solid rgba(103, 194, 58, 0.3);
+  color: #67c23a;
+}
+
+.button-group {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+}
+</style>
 
 <script>
 import { getWeights, updateWeights } from '@/api/weight'

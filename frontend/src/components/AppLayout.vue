@@ -44,8 +44,14 @@
             <i class="el-icon-setting"></i>
             <span>权重配置</span>
           </template>
-          <el-menu-item index="/dimension-weight-config">维度权重配置</el-menu-item>
-          <el-menu-item index="/indicator-weight-config">指标权重配置</el-menu-item>
+          <el-menu-item index="/dimension-weight-config">
+            <i class="el-icon-s-marketing"></i>
+            <span slot="title">维度权重配置</span>
+          </el-menu-item>
+          <el-menu-item index="/indicator-weight-config">
+            <i class="el-icon-s-data"></i>
+            <span slot="title">指标权重配置</span>
+          </el-menu-item>
         </el-submenu>
 
         <el-submenu index="management">
@@ -53,10 +59,22 @@
             <i class="el-icon-s-order"></i>
             <span>系统管理</span>
           </template>
-          <el-menu-item index="/indicator-manage">指标管理</el-menu-item>
-          <el-menu-item index="/category-manage">类别管理</el-menu-item>
-          <el-menu-item index="/system-manage">系统管理</el-menu-item>
-          <el-menu-item index="/period-manage">期次管理</el-menu-item>
+          <el-menu-item index="/indicator-manage">
+            <i class="el-icon-menu"></i>
+            <span slot="title">指标管理</span>
+          </el-menu-item>
+          <el-menu-item index="/category-manage">
+            <i class="el-icon-files"></i>
+            <span slot="title">类别管理</span>
+          </el-menu-item>
+          <el-menu-item index="/system-manage">
+            <i class="el-icon-monitor"></i>
+            <span slot="title">系统管理</span>
+          </el-menu-item>
+          <el-menu-item index="/period-manage">
+            <i class="el-icon-date"></i>
+            <span slot="title">期次管理</span>
+          </el-menu-item>
         </el-submenu>
       </el-menu>
     </el-aside>
@@ -117,8 +135,8 @@ export default {
 }
 
 .sidebar {
-  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
-  border-right: none;
+  background-color: #ffffff;
+  border-right: 1px solid #e4e7ed;
   overflow-y: auto;
   flex-shrink: 0;
 }
@@ -127,7 +145,7 @@ export default {
   display: flex;
   align-items: center;
   padding: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
 }
 
 .logo {
@@ -179,7 +197,7 @@ export default {
 .nav-menu {
   border: none;
   height: calc(100vh - 120px);
-  background: transparent;
+  background: #ffffff;
 }
 
 .nav-menu::v-deep .el-menu-item,
@@ -190,38 +208,49 @@ export default {
   line-height: 44px;
   padding-left: 16px !important;
   transition: all 0.3s ease;
-  color: rgba(255, 255, 255, 0.85);
+  color: #303133;
 }
 
 .nav-menu::v-deep .el-menu-item:hover,
 .nav-menu::v-deep .el-submenu__title:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+  background: #f5f7fa;
+  color: #409eff;
 }
 
 .nav-menu::v-deep .el-menu-item.is-active {
-  background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff !important;
   font-weight: 500;
 }
 
+.nav-menu::v-deep .el-menu-item.is-active i {
+  color: #ffffff !important;
+}
+
 .nav-menu::v-deep .el-submenu .el-menu {
-  background: rgba(0, 0, 0, 0.1);
+  background: #fafafa;
 }
 
 .nav-menu::v-deep .el-submenu .el-menu-item {
   margin: 2px 8px;
-  padding-left: 28px !important;
-  color: rgba(255, 255, 255, 0.75);
+  padding-left: 36px !important;
+  color: #606266;
+  font-size: 13px;
+  height: 38px;
+  line-height: 38px;
+}
+
+.nav-menu::v-deep .el-submenu .el-menu-item i {
+  font-size: 14px;
 }
 
 .nav-menu::v-deep .el-submenu .el-menu-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: #f5f7fa;
+  color: #409eff;
 }
 
 .nav-menu::v-deep .el-submenu .el-menu-item.is-active {
-  background: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #ffffff;
 }
 

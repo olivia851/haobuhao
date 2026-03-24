@@ -55,7 +55,7 @@
   /* ==========================================================================
      4. 组件特定参数 (Component Specifics)
      ========================================================================== */
-  --table-header-bg: var(--color-gray-3);
+  --table-header-bg: #e8eaec;
   --table-row-height: 40px;
   --card-border-radius: 12px;
 }
